@@ -144,8 +144,9 @@ Shader "Custom/Grid3D"
 
                 float3 gridOrigin_CS = _GridCount * -0.5;
                 float3 vertexPos_CS = (xyzIndex + gridOrigin_CS) * _GridInterval + quad;
-                
-                float3 _PointerOrigin_CS = mul(_WorldToCanvasMatrix, _PointerOrigin_GS);
+
+                float4 _PointerOrigin_CS_homogeneous = mul(_WorldToCanvasMatrix, float4(_PointerOrigin_GS, 1.0));
+                float3 _PointerOrigin_CS = _PointerOrigin_CS_homogeneous.xyz / _PointerOrigin_CS_homogeneous.w;
                 
                 float3 quantizedPointer_CS = float3(
                     round(_PointerOrigin_CS.x / _GridInterval) * _GridInterval,
@@ -154,7 +155,8 @@ Shader "Custom/Grid3D"
                 );
 
                 vertexPos_CS += quantizedPointer_CS;
-                float3 vertexPos_GS = mul(_CanvasToWorldMatrix, vertexPos_CS);
+                float4 vertexPos_GS_homogeneous = mul(_CanvasToWorldMatrix, float4(vertexPos_CS, 1.0));
+                float3 vertexPos_GS = vertexPos_GS_homogeneous.xyz / vertexPos_GS_homogeneous.w;
                 o.vertex = mul(UNITY_MATRIX_VP, float4(vertexPos_GS + _CanvasOrigin_GS, 1));
                 
                 // TODO - the brightness of each grid point should be based on the non-quantized pointer position.
